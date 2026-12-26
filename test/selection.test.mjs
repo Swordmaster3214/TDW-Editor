@@ -34,6 +34,22 @@ function fresh(...lanes) {
 }
 const wait = ms => new Promise(r => setTimeout(r, ms))
 
+// -- typed control values --
+{
+    const { ControlSlot } = await import('../model/controlslot.js')
+    const set = (args, which, v) => {
+        fresh('')
+        App.state.project.tracks[0].slots = [new ControlSlot(args)]
+        App.setControlValue(0, which, v)
+        return App.state.project.tracks[0].slots[0][which]
+    }
+    check('control value is clamped to its range', set({ name: 'speed', value: 300 }, 'value', 99999), 10000)
+    check('loop count stays whole', set({ name: 'loopmany', value: 4 }, 'value', 2.4), 2)
+    check('pulse strength uses its own range', set({ name: 'pulse', value: 1, value2: 2 }, 'value2', 500), 128)
+    check('background takes a hex color', set({ name: 'bg', value: 'X', value2: 1 }, 'value', '#ff00aa'), 'ff00aa')
+    check('background ignores a bad color', set({ name: 'bg', value: 'X', value2: 1 }, 'value', 'nope'), 'X')
+}
+
 // -- clicking and ranges --
 fresh('ABCDEFG')
 App.clickSlot(1)

@@ -1,9 +1,12 @@
 // Sound picker sidebar. Groups sounds by TDW's group field and supports
 // searching by name, ID, tags, and source. Click = insert. Ctrl+click = chord.
-// Right-click = preview.
+// Right-click = preview. Touch screens pick between the three with buttons.
 
 import * as App from '../app.js'
 import { previewSound } from '../audio/engine.js'
+
+// What a plain tap does: 'add', 'chord' or 'preview'
+let tapMode = 'add'
 
 export function init(container) {
     document.addEventListener('statechange', () => {
@@ -20,7 +23,7 @@ function render(container) {
     searchWrap.className = 'picker-search-wrap'
 
     const search = document.createElement('input')
-    search.type        = 'text'
+    search.type        = 'search'
     search.placeholder = 'Search name, tag, source...'
     search.className   = 'picker-search'
 
@@ -30,6 +33,7 @@ function render(container) {
 
     searchWrap.appendChild(search)
     searchWrap.appendChild(hint)
+    searchWrap.appendChild(makeTapModes())
     container.appendChild(searchWrap)
 
     const listEl = document.createElement('div')
@@ -38,6 +42,37 @@ function render(container) {
     container.appendChild(listEl)
 
     search.addEventListener('input', () => filterSounds(search.value.trim().toLowerCase(), listEl))
+}
+
+function makeTapModes() {
+    const row = document.createElement('div')
+    row.className = 'tap-modes'
+    row.setAttribute('role', 'group')
+    row.setAttribute('aria-label', 'What tapping a sound does')
+
+    const btns = [['add', 'Add'], ['chord', 'Chord'], ['preview', 'Listen']].map(([mode, label]) => {
+        const btn = document.createElement('button')
+        btn.className   = 'tap-mode'
+        btn.textContent = label
+        btn.addEventListener('click', () => { tapMode = mode; update() })
+        row.appendChild(btn)
+        return { btn, mode }
+    })
+
+    const update = () => {
+        // A chord needs a sound before the cursor to stack onto
+        const before = App.activeTrack().slots[App.state.cursorPos - 1]
+        const chordOk = !!before?.sounds.length
+        if (tapMode === 'chord' && !chordOk) tapMode = 'add'
+        for (const { btn, mode } of btns) {
+            btn.classList.toggle('active', mode === tapMode)
+            btn.setAttribute('aria-pressed', mode === tapMode)
+            if (mode === 'chord') btn.disabled = !chordOk
+        }
+    }
+    document.addEventListener('statechange', update)
+    update()
+    return row
 }
 
 function buildSoundList(sounds, listEl) {
@@ -110,6 +145,11 @@ function makeSoundEl(sound) {
         el.addEventListener('click', e => {
             if (e.ctrlKey || e.metaKey) {
                 App.addToChord(sound.tdwId)
+            } else if (tapMode === 'preview') {
+                previewSound(sound.id)
+            } else if (tapMode === 'chord') {
+                App.addToChord(sound.tdwId)
+                previewSound(sound.id)
             } else {
                 App.insertSound(sound.tdwId)
                 previewSound(sound.id)

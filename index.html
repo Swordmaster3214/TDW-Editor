@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   
   <title>🗿 TDW Editor</title>
   <meta name="description" content="A custom interface for making Thirty Dollar sequences, even more pro than pro mode itself.">
@@ -26,6 +26,8 @@
 
 <div id="toolbar">
   <span class="toolbar-title">🗿 TDW Editor</span>
+
+  <div id="toolbarMenu">
   <div class="toolbar-sep"></div>
 
   <div class="toolbar-group">
@@ -42,7 +44,7 @@
 
   <div class="toolbar-sep"></div>
 
-  <div class="toolbar-group">
+  <div class="toolbar-group" id="durGroup">
     <span class="toolbar-label">Duration</span>
     <div id="durPicker">
       <button class="dur-btn" data-n="4" data-d="1" title="Whole note">𝅝</button>
@@ -58,14 +60,19 @@
 
   <div class="toolbar-sep"></div>
 
-  <div class="toolbar-group">
+  <div class="toolbar-group" id="fileGroup">
     <button id="btnNew">New</button>
     <button id="btnLoad">Open</button>
     <button id="btnImportTDW">Import .🗿</button>
     <button id="btnSave">Save .tde</button>
     <button id="btnExport">Export .🗿</button>
-    <button class="primary" id="btnPlay">▶ Play</button>
   </div>
+  </div>
+
+  <button class="touch-only icon-btn" id="btnUndo" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a5 5 0 010 10h-3"/></svg></button>
+  <button class="touch-only icon-btn" id="btnRedo" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5l4 4-4 4"/><path d="M20 9H10a5 5 0 000 10h3"/></svg></button>
+  <button class="primary" id="btnPlay">▶ Play</button>
+  <button class="icon-btn" id="btnMenu" aria-label="Menu" aria-expanded="false" aria-controls="toolbarMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 
   <input type="file" id="fileLoad"      accept=".tde,.json" style="display:none">
   <input type="file" id="fileImportTDW" accept=".🗿,.txt"   style="display:none">
@@ -74,10 +81,12 @@
 <div id="main">
 
   <div id="sidebar">
+    <button id="sheetHandle" aria-label="Show or hide the sound panel" aria-expanded="true"></button>
     <div id="sidebar-tabs">
       <button class="tab-btn active" data-tab="picker">Sounds</button>
       <button class="tab-btn"        data-tab="actions-panel">Actions</button>
     </div>
+    <div id="durDock"></div>
     <div id="picker"        class="tab-panel"></div>
     <div id="actions-panel" class="tab-panel" style="display:none"></div>
   </div>
@@ -86,6 +95,20 @@
     <div id="ruler">Click a sound to insert · Space = rest · Backspace = delete · Drag boxes to move (Ctrl = copy) · Drag empty space to select · Shift/Ctrl+click = select · Ctrl+A = all · Ctrl+C/V = copy/paste · Scroll = pitch · ↑↓ = pitch · Right-click = preview</div>
 
     <div id="seq-wrap" tabindex="0"></div>
+
+    <div id="editbar">
+      <div id="inspector"></div>
+      <div id="editbar-buttons">
+        <button id="ebLeft"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Left</span></button>
+        <button id="ebRight"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><span>Right</span></button>
+        <button id="ebRest"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" stroke-dasharray="3 3"/></svg><span>Rest</span></button>
+        <button id="ebAll" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg><span>All</span></button>
+        <button id="ebDelete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11v14H9l-6-7z"/><path d="M12 9.5l5 5m0-5l-5 5"/></svg><span>Delete</span></button>
+        <button id="ebSelect"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path d="M9 12l2 2 4-4"/></svg><span>Select</span></button>
+        <button id="ebCopy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/></svg><span>Copy</span></button>
+        <button id="ebPaste"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 3h6v4H9zM12 11v6M9 14h6"/></svg><span>Paste</span></button>
+      </div>
+    </div>
   </div>
 
 </div>
@@ -106,6 +129,7 @@
   import * as Picker  from './ui/soundpicker.js'
   import * as Actions from './ui/actions.js'
   import * as Pointer from './ui/pointer.js'
+  import * as Mobile  from './ui/mobile.js'
   import * as Seq     from './audio/sequencer.js'
   import { Fraction } from './model/fraction.js'
 
@@ -131,6 +155,7 @@
   Picker.init(document.getElementById('picker'))
   Actions.init(document.getElementById('actions-panel'))
   Pointer.init(domCache.seqWrap)
+  Mobile.init(domCache.seqWrap)
 
   document.getElementById('sidebar-tabs').addEventListener('click', e => {
     const btn = e.target.closest('.tab-btn')

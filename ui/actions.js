@@ -59,12 +59,18 @@ function makeActionBtn(action) {
     label.style.display = 'none'
     img.onerror = () => { img.style.display = 'none'; label.style.display = 'block' }
 
+    // Touch screens have no tooltips, so they get the full name
+    const name = document.createElement('span')
+    name.className   = 'action-name'
+    name.textContent = action.action
+
     const shortcut = document.createElement('span')
     shortcut.className   = 'action-shortcut'
     shortcut.textContent = action.shortcut.toUpperCase()
 
     btn.appendChild(img)
     btn.appendChild(label)
+    btn.appendChild(name)
     btn.appendChild(shortcut)
     btn.addEventListener('click', () => handleActionClick(action, btn))
     return btn
@@ -86,6 +92,7 @@ export function handleActionClick(action, btnEl) {
     btnEl?.classList.add('active')
     activeAction = action
     showConfig(action)
+    configPanel.scrollIntoView({ block: 'nearest' })
 }
 
 function closeConfig() {

@@ -8,6 +8,7 @@ import { Fraction } from '../model/fraction.js'
 import { ACTION_BY_KEY } from '../model/controlslot.js'
 import { handleActionClick } from './actions.js'
 import { previewSound } from '../audio/engine.js'
+import { touchUI } from './device.js'
 
 // playedSlots is now a Map<trackIndex, Set<slotIndex>> so we can highlight
 // the right lane without a full re-render on every note.
@@ -217,7 +218,9 @@ function buildLane(track, trackIndex, isActive, cursorPos, selection) {
         if (cursorPos === 0) seqEl.appendChild(makeCursorEl())
             const hint = document.createElement('span')
             hint.className   = 'seq-hint'
-            hint.textContent = 'Click a sound in the picker to insert, or press Space for a rest'
+            hint.textContent = touchUI.matches
+                ? 'Tap a sound to add it here'
+                : 'Click a sound in the picker to insert, or press Space for a rest'
             seqEl.appendChild(hint)
     } else {
         if (isActive && cursorPos === 0) seqEl.appendChild(makeCursorEl())
