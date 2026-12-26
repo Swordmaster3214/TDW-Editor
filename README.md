@@ -9,6 +9,8 @@ A fancy searchable sidebar instead of the plain old box, a brand new look, and a
 Yep. You can create as many renameable tracks as you want and they will all play simultaneously, no matter the rhythm, and you can export it directly to TDW's native format without any hassle with the clicking and dragging and combine nonsense.
 ### you can export it to the main website too omg
 Uh, yeah. My code handles the combine and speed nonsense for you. That way you can focus on making your tunes sound just right without spamming too many control blocks.
+### It works on your phone
+Tap a sound to add it, tap a box to change its pitch, volume, and panning, and hold a box to drag it somewhere else.
 ### And what was that you said about rhythm?
 You can configure each individual sound to play any way you'd like. Quarter notes, half notes, eighth notes, sixteenth notes, triplets, quintuplets, whatever. Never have to do math to get a nice rhythm again.
 ## What isn't this?

@@ -285,6 +285,10 @@ function deleteSelection() {
 
 let clipboard = []
 
+export function hasClipboard() {
+    return clipboard.length > 0
+}
+
 export function copySelection() {
     if (!state.selection) return
     const slots = activeTrack().slots
@@ -375,6 +379,42 @@ export function adjustControlValue(slotIndex, delta) {
                 const increment = delta > 0 ? step : -step
                 slot.value = Math.max(min, Math.min(max, slot.value + increment))
                 notify()
+}
+
+// The [min, max, step] that applies to one of a control's two values
+export function controlSpec(slot, which = 'value') {
+    const action = ACTIONS.find(a => a.name === slot.name)
+    if (!action) return null
+    if (action.twoValues) return action.twoValues[which === 'value2' ? 1 : 0]
+    return slot.modifier === '+' ? action.add
+    : slot.modifier === 'x' ? action.multiply
+    : slot.modifier === 'divide' ? action.divide
+    : action.set
+}
+
+// Set a control value outright. which is 'value' or 'value2'.
+export function setControlValue(slotIndex, which, next) {
+    const slot = activeTrack().slots[slotIndex]
+    if (!slot?.isControl || slot[which] === null) return
+    const spec = controlSpec(slot, which)
+    if (!spec) return
+
+    if (spec[0] === 'color') {
+        // Six hex digits, or X for a random color
+        next = String(next).replace('#', '')
+        if (!/^([0-9a-f]{6}|x)$/i.test(next)) return
+        if (next.length === 1) next = 'X'
+    } else {
+        if (!Number.isFinite(next)) return
+        const [min, max] = spec
+        // Rounding hides float noise like 0.1 + 0.2
+        next = Math.max(min, Math.min(max, Math.round(next * 1e6) / 1e6))
+        if (slot.name === 'loopmany' || slot.name === 'jump' || slot.name === 'target') next = Math.round(next)
+    }
+    if (next === slot[which]) return
+    snapshot()
+    slot[which] = next
+    notify()
 }
 
 export function adjustControlValue2(slotIndex, delta) {
@@ -578,5 +618,6 @@ function downloadText(text, filename, mime) {
                             download: filename,
     })
     a.click()
-    URL.revokeObjectURL(a.href)
+    // Safari on iPhone is still reading the file when click() returns
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000)
 }

@@ -20,7 +20,14 @@ export function gapFromPoint(rects, x, y) {
     if (y > bottom) return rects.length
     if (y < top) return 0
 
-    let best = 0
+    const best = slotFromPoint(rects, x, y)
+    const r = rects[best]
+    return x < (r.left + r.right) / 2 ? best : best + 1
+}
+
+// The slot closest to the point, or -1 when there are none
+export function slotFromPoint(rects, x, y) {
+    let best = -1
     let bestDist = Infinity
     for (let i = 0; i < rects.length; i++) {
         const r  = rects[i]
@@ -30,9 +37,7 @@ export function gapFromPoint(rects, x, y) {
         // Strict less-than keeps ties on the earlier slot
         if (d < bestDist) { bestDist = d; best = i }
     }
-
-    const r = rects[best]
-    return x < (r.left + r.right) / 2 ? best : best + 1
+    return best
 }
 
 // Which lane is the pointer in? Uses height only, so dragging sideways past
