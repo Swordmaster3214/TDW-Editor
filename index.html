@@ -47,11 +47,12 @@
   <div class="toolbar-group" id="durGroup">
     <span class="toolbar-label">Duration</span>
     <div id="durPicker">
-      <button class="dur-btn" data-n="4" data-d="1" title="Whole note">𝅝</button>
-      <button class="dur-btn" data-n="2" data-d="1" title="Half note">𝅗𝅥</button>
-      <button class="dur-btn active" data-n="1" data-d="1" title="Quarter note">♩</button>
-      <button class="dur-btn" data-n="1" data-d="2" title="Eighth note">♪</button>
-      <button class="dur-btn" data-n="1" data-d="4" title="Sixteenth note">𝅘𝅥𝅯</button>
+      <!-- These are drawn instead of typed because a lot of devices have no font for the musical note characters -->
+      <button class="dur-btn" data-n="4" data-d="1" title="Whole note"><svg viewBox="0 0 16 24" aria-hidden="true"><ellipse cx="8" cy="12" rx="5.5" ry="3.5"/></svg></button>
+      <button class="dur-btn" data-n="2" data-d="1" title="Half note"><svg viewBox="0 0 16 24" aria-hidden="true"><ellipse cx="6" cy="18.5" rx="3.6" ry="2.6" transform="rotate(-20 6 18.5)"/><path d="M9.6 17.5V3"/></svg></button>
+      <button class="dur-btn active" data-n="1" data-d="1" title="Quarter note"><svg viewBox="0 0 16 24" aria-hidden="true"><ellipse class="note-fill" cx="6" cy="18.5" rx="4" ry="3" transform="rotate(-20 6 18.5)"/><path d="M9.6 17.5V3"/></svg></button>
+      <button class="dur-btn" data-n="1" data-d="2" title="Eighth note"><svg viewBox="0 0 16 24" aria-hidden="true"><ellipse class="note-fill" cx="6" cy="18.5" rx="4" ry="3" transform="rotate(-20 6 18.5)"/><path d="M9.6 17.5V3c.4 3.4 4.4 4 3.4 8.5"/></svg></button>
+      <button class="dur-btn" data-n="1" data-d="4" title="Sixteenth note"><svg viewBox="0 0 16 24" aria-hidden="true"><ellipse class="note-fill" cx="6" cy="18.5" rx="4" ry="3" transform="rotate(-20 6 18.5)"/><path d="M9.6 17.5V3c.4 3 4.4 3.5 3.4 7.5M9.6 7.5c.4 3 4.4 3.5 3.4 7.5"/></svg></button>
       <button class="dur-btn" data-n="1" data-d="3" title="Triplet eighth">3</button>
       <button class="dur-btn" data-n="2" data-d="3" title="Triplet quarter">3q</button>
       <button class="dur-btn" data-n="1" data-d="5" title="Quintuplet">5</button>

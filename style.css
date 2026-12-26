@@ -101,6 +101,17 @@ transition: background .15s, border-color .15s;
 #durPicker { display: flex; gap: 0.25rem; }
 .dur-btn { padding: 0.25rem 0.5rem; font-family: var(--font-mono); font-size: 0.85rem; }
 .dur-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.dur-btn svg {
+    display: block;
+    height: 1.4em;
+    margin: 0 auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.dur-btn .note-fill { fill: currentColor; stroke: none; }
 
 /* -- Main layout -- */
 #main {
