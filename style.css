@@ -46,7 +46,11 @@ background: var(--bg2);
 border-bottom: 1px solid var(--border);
 flex-shrink: 0;
 flex-wrap: wrap;
-position: relative;
+/* The page never scrolls, but sticky matters. When we run from the iPhone home
+   screen, iOS blurs the top of the page unless it finds a fixed or sticky bar
+   there, full width with a solid background. */
+position: sticky;
+top: 0;
 }
 
 .toolbar-title {
